@@ -227,7 +227,16 @@
   const portal = (() => {
     const el = $('[data-portal]'), texto = $('[data-portal-texto]'), app = $('.app');
     const hoyo = EV.agujero($('[data-portal-cv]'), { particulas: innerWidth < 700 ? 320 : 560 });
-    let abierto = false, entrando = false, orbita = -0.6, raf = 0, geo = { x: 0, y: 0, R: 40 };
+    let abierto = false, entrando = false, orbita = -0.6, raf = 0, geo = { x: 0, y: 0, R: 40 }, invita = 0;
+    // la mascota invita a entrar al poco de abrir y lo repite mientras nadie toque
+    function invitar() {
+      clearTimeout(invita);
+      invita = setTimeout(() => {
+        if (!abierto || entrando) return;
+        M.decir(pick(['¡Toca el agujero negro para entrar!', 'Toca el agujero negro: los proyectos están del otro lado.', '¿Te atreves? Toca el agujero negro.']), 3600);
+        invitar();
+      }, invita ? 9000 : 1400);
+    }
     function colocar() {
       const W = innerWidth, H = innerHeight, t = texto.getBoundingClientRect();
       let x, y, ancho, alto;
@@ -256,13 +265,14 @@
       colocar(); hoyo.play();
       M.dormible = false; M.callar();
       orbitar();
-      setTimeout(() => { if (abierto && !entrando && innerHeight > 540) M.decir('¡Toca el agujero negro para entrar!', 3000); }, 1600);
-      $('[data-portal-entrar]').focus({ preventScroll: true });
+      invita = 0;
+      invitar();
     }
     function entrar() {
       if (!abierto || entrando) return;
       entrando = true;
       cancelAnimationFrame(raf);
+      clearTimeout(invita);
       pantallaCompleta();
       M.callar();
       M.fijar(null);
@@ -287,7 +297,7 @@
       kiosco.reiniciar();
       setTimeout(() => { if (!abierto && estado.pantalla === 'inicio') M.decir(pick(D.frases.inicio), 2600); }, 2100);
     }
-    el.addEventListener('click', (e) => { if (!e.target.closest('.portal__texto p, .portal__texto h1')) entrar(); });
+    el.addEventListener('click', entrar);
     addEventListener('resize', () => { if (abierto && !entrando) colocar(); });
     return { abrir, get abierto() { return abierto; } };
   })();
