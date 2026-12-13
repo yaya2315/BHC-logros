@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es-SV">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Misión Agujero Negro | black hole code</title>
+  <meta name="description" content="Un juego de cuatro misiones para descubrir cómo se crea una página web. Celebración de talentos con black hole code.">
+  <meta name="theme-color" content="#08070D">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Misión BHC">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/logo/favicon-180.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/juego.css?v=1">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/><circle cx="15" cy="9" r="1.6" fill="currentColor"/><circle cx="9" cy="15" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3.5M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><ellipse cx="12" cy="13.5" rx="5" ry="6" fill="currentColor"/><path d="M9 6.5l-2-2.5M15 6.5l2-2.5M7 11H3.5M7 15.5l-3 1.5M17 11h3.5M17 15.5l3 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 9v10" stroke="#08070D" stroke-width="1.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-iso" viewBox="0 0 120 120"><circle cx="60" cy="60" r="24.4" fill="#08070D"/><g fill="none" stroke="#F3F0FA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M33 27.8 A42 42 0 0 0 18.6 52.7 L10 60 L18.6 67.3 A42 42 0 0 0 33 92.2"/><path d="M87 27.8 A42 42 0 0 1 101.4 52.7 L110 60 L101.4 67.3 A42 42 0 0 1 87 92.2"/></g><g transform="rotate(-26 60 60)"><circle cx="60" cy="60" r="26" fill="none" stroke="#FF6B35" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="142 21.4"/><circle cx="84.6" cy="51.4" r="3.4" fill="#FF6B35"/></g></symbol>
+  </svg>
+
+  <canvas class="cielo" data-cielo aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="hud" data-hud hidden>
+      <div class="hud__jugador"><span class="hud__nombre" data-hud-nombre></span></div>
+      <div class="hud__marcador" aria-live="polite">
+        <span class="hud__dato"><span class="hud__num" data-hud-puntos>0</span> <span class="hud__unidad">puntos</span></span>
+        <span class="hud__dato hud__dato--estrellas"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="hud__num" data-hud-estrellas>0</span><span class="hud__unidad">/12</span></span>
+      </div>
+      <div class="hud__acciones">
+        <button class="redondo" type="button" data-sonido aria-pressed="true" aria-label="Sonido"><svg class="si-sonido" aria-hidden="true"><use href="#i-sound"/></svg><svg class="si-mudo" aria-hidden="true"><use href="#i-mute"/></svg></button>
+        <button class="redondo" type="button" data-salir aria-label="Salir del juego"><svg aria-hidden="true"><use href="#i-home"/></svg></button>
+      </div>
+    </header>
+
+    <main class="pantallas">
+
+      <!-- 1. Pantalla de espera -->
+      <section class="pantalla pantalla--inicio is-activa" data-pantalla="inicio" aria-labelledby="t-inicio">
+        <div class="inicio">
+          <div class="inicio__marca">
+            <img src="assets/logo/logo-horizontal.svg" alt="black hole code" height="36" data-admin draggable="false">
+            <button class="redondo redondo--sutil" type="button" data-completa aria-label="Pantalla completa"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+          </div>
+          <div class="inicio__centro">
+            <span class="ancla ancla--inicio" data-ancla="inicio" aria-hidden="true"></span>
+            <h1 id="t-inicio" class="inicio__titulo"><span>Misión</span> Agujero Negro</h1>
+            <p class="inicio__texto">Cuatro misiones cortas para descubrir el talento de crear páginas web. Suma estrellas y entra al salón de la fama.</p>
+            <button class="btn btn--primario btn--gigante" type="button" data-jugar><svg aria-hidden="true"><use href="#i-play"/></svg> Toca para jugar</button>
+            <button class="btn btn--fantasma" type="button" data-ver-trabajos>Ver los trabajos reales</button>
+          </div>
+          <aside class="fama" aria-labelledby="t-fama">
+            <h2 id="t-fama"><svg aria-hidden="true"><use href="#i-trophy"/></svg> Salón de la fama</h2>
+            <ol class="fama__lista" data-fama></ol>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2. Nombre -->
+      <section class="pantalla pantalla--nombre" data-pantalla="nombre" aria-labelledby="t-nombre">
+        <div class="nombre">
+          <span class="ancla ancla--nombre" data-ancla="nombre" aria-hidden="true"></span>
+          <h2 id="t-nombre">¿Cómo te llamamos?</h2>
+          <p class="nombre__texto">Te inventamos un nombre de explorador. Cámbialo al azar o escribe el tuyo.</p>
+          <form class="nombre__form" data-nombre-form autocomplete="off">
+            <label class="sr" for="f-nombre">Tu nombre de explorador</label>
+            <input class="nombre__input" id="f-nombre" name="nombre" type="text" maxlength="22" spellcheck="false" autocapitalize="words" enterkeyhint="go" data-nombre-input>
+            <div class="nombre__botones">
+              <button class="btn btn--fantasma" type="button" data-azar><svg aria-hidden="true"><use href="#i-dice"/></svg> Otro al azar</button>
+              <button class="btn btn--primario" type="submit">Despegar <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+          </form>
+          <button class="enlace" type="button" data-volver-inicio>Volver al inicio</button>
+        </div>
+      </section>
+
+      <!-- 3. Mapa de misiones -->
+      <section class="pantalla pantalla--mapa" data-pantalla="mapa" aria-labelledby="t-mapa">
+        <h2 id="t-mapa" class="mapa__titulo" data-mapa-titulo>Elige tu misión</h2>
+        <div class="mapa" data-mapa>
+          <svg class="mapa__ruta" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path class="mapa__ruta-base" data-ruta d="M140 440 C 260 200, 360 160, 400 220 S 560 470, 640 400 S 820 120, 870 170"/><path class="mapa__ruta-hecha" data-ruta-hecha d="M140 440 C 260 200, 360 160, 400 220 S 560 470, 640 400 S 820 120, 870 170"/></svg>
+          <button class="hoyo" type="button" data-hoyo aria-label="El agujero negro. Lanza a la mascota aquí."><span class="hoyo__disco"></span></button>
+          <ol class="planetas" data-planetas></ol>
+        </div>
+        <p class="mapa__pista" data-mapa-pista>Toca el planeta que brilla para empezar.</p>
+      </section>
+
+      <!-- 4. Nivel en juego -->
+      <section class="pantalla pantalla--nivel" data-pantalla="nivel" aria-labelledby="t-nivel">
+        <div class="nivel__cabeza">
+          <span class="ancla ancla--nivel" data-ancla="nivel" aria-hidden="true"></span>
+          <div class="nivel__titulos">
+            <p class="nivel__num" data-nivel-num></p>
+            <h2 id="t-nivel" data-nivel-titulo></h2>
+          </div>
+          <p class="nivel__info" data-nivel-info aria-live="polite"></p>
+          <p class="nivel__puntos"><span data-nivel-puntos>0</span> <small>pts</small></p>
+        </div>
+        <div class="tiempo" data-tiempo hidden><span class="tiempo__barra" data-tiempo-barra></span></div>
+        <div class="escenario" data-escenario></div>
+      </section>
+
+      <!-- 5. Resultado final -->
+      <section class="pantalla pantalla--final" data-pantalla="final" aria-labelledby="t-final">
+        <div class="final">
+          <div class="final__cabeza">
+            <span class="ancla ancla--final" data-ancla="final" aria-hidden="true"></span>
+            <p class="final__rango" data-final-rango></p>
+            <h2 id="t-final" data-final-titulo></h2>
+          </div>
+          <div class="final__datos">
+            <div class="final__dato"><span class="final__num" data-final-puntos>0</span><span>puntos</span></div>
+            <div class="final__dato"><span class="final__num" data-final-estrellas>0</span><span>de 12 estrellas</span></div>
+            <div class="final__dato"><span class="final__num" data-final-puesto>-</span><span data-final-puesto-txt>en el salón</span></div>
+          </div>
+          <div class="final__cols">
+            <section class="final__logros" aria-labelledby="t-logros">
+              <h3 id="t-logros">Insignias</h3>
+              <ul class="insignias" data-insignias></ul>
+            </section>
+            <section class="final__fama" aria-labelledby="t-fama2">
+              <h3 id="t-fama2">Salón de la fama</h3>
+              <ol class="fama__lista" data-fama-final></ol>
+            </section>
+          </div>
+          <div class="final__botones">
+            <button class="btn btn--primario" type="button" data-otra-vez>Que juegue otra persona</button>
+            <button class="btn btn--fantasma" type="button" data-ver-trabajos>Ver los trabajos reales</button>
+          </div>
+          <p class="final__reinicio" data-final-reinicio></p>
+        </div>
+      </section>
+
+      <!-- 6. Trabajos reales -->
+      <section class="pantalla pantalla--trabajos" data-pantalla="trabajos" aria-labelledby="t-trabajos">
+        <div class="trabajos__cabeza">
+          <button class="btn btn--fantasma btn--chico" type="button" data-trabajos-volver><svg class="voltea" aria-hidden="true"><use href="#i-arrow"/></svg> Volver</button>
+          <h2 id="t-trabajos">Trabajos reales</h2>
+          <span class="ancla ancla--trabajos" data-ancla="trabajos" aria-hidden="true"></span>
+        </div>
+        <div class="carrusel" data-carrusel>
+          <div class="carrusel__pista" data-carrusel-pista></div>
+        </div>
+        <div class="carrusel__nav">
+          <button class="redondo" type="button" data-carrusel-mover="-1" aria-label="Trabajo anterior"><svg class="voltea" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <div class="carrusel__puntos" data-carrusel-puntos role="tablist" aria-label="Trabajos"></div>
+          <button class="redondo" type="button" data-carrusel-mover="1" aria-label="Trabajo siguiente"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+    </main>
+
+    <p class="cita">1 Corintios 13:4-7</p>
+  </div>
+
+  <!-- Capas encima de todo -->
+  <div class="modal" data-modal hidden>
+    <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" data-modal-caja></div>
+  </div>
+  <div class="cuenta" data-cuenta aria-live="assertive" hidden><span data-cuenta-num></span></div>
+  <div class="logros" data-logros aria-live="polite"></div>
+  <canvas class="confeti" data-confeti aria-hidden="true"></canvas>
+
+  <script src="js/sonido.js?v=1" defer></script>
+  <script src="js/cielo.js?v=1" defer></script>
+  <script src="js/mascota.js?v=1" defer></script>
+  <script src="js/datos.js?v=1" defer></script>
+  <script src="js/niveles.js?v=1" defer></script>
+  <script src="js/juego.js?v=1" defer></script>
+</body>
+</html>
