@@ -1,21 +1,26 @@
-# Misión Agujero Negro — black hole code
+# Proyectos — black hole code
 
-Juego para tablet de la celebración de talentos. Cuatro misiones cortas (unos 3 minutos por persona)
-para descubrir cómo se crea una página web, con la mascota de black hole code acompañando todo el tiempo.
+Recorrido para tablet de la celebración de talentos. Muestra los proyectos del estudio
+(La Hornilla de Zaid, More Than Air and Heating y Astra Nova) para que cada persona los explore tocando,
+con la mascota de black hole code como guía.
 
 Sitio estático (HTML, CSS y JavaScript). No hay que instalar ni compilar nada.
 
-## Las misiones
+## Cómo se recorre
 
-1. **Lluvia de estrellas**: tocar estrellas antes de que se apaguen, evitando los bugs. Las rachas valen más.
-2. **Memoria de proyectos**: parejas con pantallas reales de los trabajos.
-3. **Arma la página**: arrastrar las piezas (menú, portada, servicios…) a su lugar y "publicarla".
-4. **Quiz del talento**: cinco preguntas sobre los trabajos y sobre cómo se hace una web.
+En el inicio están los tres proyectos. Cada uno tiene cuatro partes:
 
-Cada misión da de 1 a 3 estrellas (12 en total). Al final: rango, insignias y salón de la fama.
+1. **Mírala**: la página en computadora y en celular, con sus pantallas reales.
+2. **Descúbrela**: puntos naranjas sobre la pantalla que explican qué hace cada parte.
+3. **Pruébala**: una recreación para tocar de su función principal.
+   - La Hornilla: arma un pedido, marca la ubicación en el mapa y míralo llegar a WhatsApp y a la pantalla de cocina, hasta imprimir el ticket.
+   - mtaheat: mueve el termómetro de verano a invierno, cambia el idioma y pide un estimado con el mensaje ya escrito.
+   - Astra Nova: gira el sistema solar, cambia la velocidad y toca los planetas.
+4. **Cómo se hizo**: lo que hace el proyecto y con qué herramientas, explicadas en palabras sencillas.
 
-La mascota se puede tocar, arrastrar y lanzar; rebota en las orillas, se duerme si nadie juega y
-tiene un secreto: en el mapa, lánzala al agujero negro.
+Al completar las cuatro partes se gana el sello del proyecto. Con los tres sellos aparece el cierre.
+
+La mascota se puede tocar, arrastrar y lanzar; se duerme si nadie toca el inicio.
 
 ## El día del evento
 
@@ -25,14 +30,16 @@ tiene un secreto: en el mapa, lánzala al agujero negro.
 
 Funciona solo:
 
-- Si alguien deja el juego a medias, a los 60 segundos pregunta "¿Sigues ahí?" y a los 10 más vuelve al inicio.
-- La pantalla final vuelve sola al inicio a los 40 segundos para el siguiente jugador.
+- Si alguien deja un proyecto a medias, a los 75 segundos pregunta "¿Sigues ahí?" y a los 10 más vuelve al inicio.
+- La pantalla final vuelve sola al inicio a los 40 segundos.
+- Si el inicio queda 2 minutos sin tocar, se borran los sellos de la persona anterior.
 - Pide a la tablet que no apague la pantalla mientras está abierto.
 
-**Panel de quien atiende:** en el inicio, mantén presionado el logo de arriba a la izquierda 3 segundos.
-Ahí ves cuántas partidas hay y puedes borrar el salón de la fama.
+## Códigos QR
 
-El salón de la fama se guarda solo en esa tablet (no se envía a ningún lado).
+Cada proyecto muestra su dirección para abrirla en el celular. Si pones imágenes de código QR en
+`assets/qr/` con estos nombres, aparecen junto a la dirección: `hornilla.svg`, `mtaheat.svg`,
+`astranova.svg` y `bhc.svg` (el del cierre). Si no están, solo se ve la dirección.
 
 ## Verlo en tu computadora
 
@@ -51,10 +58,12 @@ Queda en https://yaya2315.github.io/BHC-logros/
 
 | Qué | Dónde |
 |-----|-------|
-| Preguntas del quiz, datos de los trabajos, nombres al azar, insignias, rangos y frases de la mascota | `js/datos.js` |
-| Duración y dificultad de cada misión | `js/niveles.js` |
-| Tiempos de espera del modo kiosco | `js/juego.js`, al inicio (`INACTIVO_JUEGO`, `AVISO`, `INACTIVO_FINAL`) |
+| Textos de los proyectos, puntos para descubrir, herramientas y frases de la mascota | `js/datos.js` |
+| Las demos de "Pruébala" | `js/demos.js` |
+| Tiempos del modo kiosco | `js/recorrido.js`, al inicio (`INACTIVO`, `AVISO`, `INACTIVO_FINAL`, `OLVIDAR`) |
 | Cuándo se duerme la mascota | `js/mascota.js` → `DORMIR_MS` |
-| Colores | Variables al inicio de `css/juego.css` |
+| Colores | Variables al inicio de `css/recorrido.css` |
+
+Los puntos de "Descúbrela" se ubican con `x` y `y` en porcentaje sobre la captura.
 
 Después de cambiar CSS o JS, sube el número `?v=` en `index.html` para que la tablet no use la versión vieja.
