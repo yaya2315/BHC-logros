@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/recorrido.css?v=10">
+  <link rel="stylesheet" href="css/recorrido.css?v=18">
 </head>
 <body data-pantalla="inicio">
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
@@ -31,9 +31,24 @@
     <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 20h7M12 16.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-cel" viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-stamp" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="7 6"/><circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="3"/><path d="M42 61l12 12 25-27" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.3 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.3-3.8-8.5s1.2-6 3.8-8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   </svg>
 
   <canvas class="cielo" data-cielo aria-hidden="true"></canvas>
+
+  <!-- 0. Presentación: el agujero negro de donde salen los proyectos -->
+  <section class="portal" data-portal aria-labelledby="t-portal">
+    <canvas class="portal__cv" data-portal-cv aria-hidden="true"></canvas>
+    <div class="portal__texto" data-portal-texto>
+      <p class="portal__pre">black hole code presenta</p>
+      <h1 id="t-portal">Todo empieza en el vacío</h1>
+      <p class="portal__bajada">Del otro lado del horizonte hay tres páginas web reales. Entra para conocerlas.</p>
+      <button class="btn btn--primario portal__entrar" type="button" data-portal-entrar>Entrar al agujero negro <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
 
   <div class="app">
     <main class="pantallas">
@@ -54,6 +69,7 @@
             <h1 id="t-inicio">Explora nuestros proyectos</h1>
             <p>Tres páginas web reales, diseñadas y programadas desde cero. Míralas, descubre sus secretos y pruébalas aquí mismo.</p>
           </div>
+          <button class="portada__agujero" type="button" data-agujero-mini aria-label="Ver otra vez la entrada al agujero negro"><canvas aria-hidden="true"></canvas></button>
         </div>
         <ul class="tarjetas" data-tarjetas></ul>
       </section>
@@ -66,6 +82,7 @@
             <h2 id="t-proyecto" data-p-nombre></h2>
             <p data-p-tipo></p>
           </div>
+          <button class="btn btn--fantasma btn--chico pbarra__sitio" type="button" data-sitio aria-label="Entrar al sitio original"><svg aria-hidden="true"><use href="#i-web"/></svg> <span>Entrar al sitio</span></button>
           <span class="ancla ancla--proyecto" data-ancla="proyecto" aria-hidden="true"></span>
         </header>
         <nav class="capitulos" aria-label="Partes del proyecto" data-capitulos></nav>
@@ -100,14 +117,44 @@
   </div>
 
   <div class="detalle" data-detalle hidden></div>
+
+  <!-- Ventana flotante con el sitio original de cada proyecto -->
+  <div class="ventana" data-ventana hidden>
+    <div class="ventana__fondo" data-ventana-cerrar></div>
+    <section class="ventana__caja" role="dialog" aria-modal="true" aria-labelledby="ventana-t" data-ventana-caja>
+      <header class="ventana__barra">
+        <span class="ventana__puntos" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h2 id="ventana-t" class="sr" data-ventana-titulo></h2>
+        <p class="ventana__url"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-ventana-url></span></p>
+        <div class="segmentos ventana__modo" role="group" aria-label="Ver como">
+          <button type="button" aria-pressed="true" data-ventana-modo="pc"><svg aria-hidden="true"><use href="#i-pc"/></svg><span>Computadora</span></button>
+          <button type="button" aria-pressed="false" data-ventana-modo="cel"><svg aria-hidden="true"><use href="#i-cel"/></svg><span>Celular</span></button>
+        </div>
+        <button class="redondo redondo--sutil" type="button" data-ventana-recargar aria-label="Recargar el sitio"><svg aria-hidden="true"><use href="#i-reload"/></svg></button>
+        <button class="redondo" type="button" data-ventana-cerrar aria-label="Cerrar el sitio"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="ventana__cuerpo" data-modo="pc" data-ventana-cuerpo>
+        <div class="ventana__marco"><iframe data-ventana-iframe title="Sitio original" allow="geolocation; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <div class="ventana__estado" data-ventana-carga>
+          <span class="ventana__giro" aria-hidden="true"></span>
+          <p>Abriendo el sitio…</p>
+        </div>
+        <div class="ventana__estado ventana__estado--error" data-ventana-error hidden>
+          <p><b>No se pudo abrir el sitio.</b><span>Revisa que haya conexión a internet.</span></p>
+          <button class="btn btn--primario btn--chico" type="button" data-ventana-reintentar>Intentar otra vez</button>
+        </div>
+      </div>
+    </section>
+  </div>
   <div class="logros" data-logros aria-live="polite"></div>
   <canvas class="confeti" data-confeti aria-hidden="true"></canvas>
 
-  <script src="js/sonido.js?v=10" defer></script>
-  <script src="js/cielo.js?v=10" defer></script>
-  <script src="js/mascota.js?v=10" defer></script>
-  <script src="js/datos.js?v=10" defer></script>
-  <script src="js/demos.js?v=10" defer></script>
-  <script src="js/recorrido.js?v=10" defer></script>
+  <script src="js/sonido.js?v=18" defer></script>
+  <script src="js/cielo.js?v=18" defer></script>
+  <script src="js/agujero.js?v=18" defer></script>
+  <script src="js/mascota.js?v=18" defer></script>
+  <script src="js/datos.js?v=18" defer></script>
+  <script src="js/demos.js?v=18" defer></script>
+  <script src="js/recorrido.js?v=18" defer></script>
 </body>
 </html>

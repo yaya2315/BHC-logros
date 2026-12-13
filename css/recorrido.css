@@ -642,3 +642,113 @@ body[data-pantalla="inicio"] .cita, body[data-pantalla="final"] .cita { opacity:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ===================================================================
+   Presentación: todo empieza en el agujero negro
+   =================================================================== */
+.app { transition: opacity .7s var(--ease); }
+body.con-portal .app { opacity: 0; }
+.portal {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 24px 24px max(44px, calc(env(safe-area-inset-bottom) + 32px)); cursor: pointer; transition: opacity .6s var(--ease);
+}
+.portal[hidden] { display: none; }
+.portal__cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portal__texto { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 640px; text-align: center; animation: sube .9s var(--ease) .4s both; cursor: default; }
+.portal__pre { font: 500 .9rem var(--mono); letter-spacing: .04em; color: var(--acrecion); }
+.portal h1 { font-size: clamp(2.3rem, 6.4vmin, 4.4rem); }
+.portal__bajada { color: var(--tenue); font-size: clamp(1.02rem, 2.2vmin, 1.25rem); max-width: 36ch; }
+.portal__entrar { margin-top: 10px; min-height: 62px; padding: 0 30px; font-size: 1.15rem; }
+.portal.is-entrando .portal__texto { opacity: 0; transform: scale(.92); transition: opacity .35s, transform .5s var(--ease); }
+.portal.is-sale { opacity: 0; pointer-events: none; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .portal { align-items: flex-end; justify-content: center; padding: 20px max(28px, env(safe-area-inset-right)) 20px 20px; }
+  .portal__texto { width: 48%; align-items: flex-start; text-align: left; gap: 8px; }
+  .portal h1 { font-size: 2rem; }
+  .portal__entrar { min-height: 52px; }
+}
+
+/* Agujero negro del inicio: de aquí salen las tarjetas y aquí caen al abrir un proyecto */
+.portada__agujero { position: relative; flex: none; margin-left: auto; width: clamp(160px, 26vmin, 300px); aspect-ratio: 1; border-radius: 50%; animation: aparece 1s ease .2s both; }
+.portada__agujero canvas { display: block; width: 100%; height: 100%; }
+@media (orientation: portrait), (max-width: 900px) { .portada__agujero { display: none; } }
+.tarjetas:not(.is-emergen) .tarjeta { animation: none; }
+.tarjetas.is-emergen .tarjeta { animation: emerge 1.05s var(--ease) both; animation-delay: calc(.05s + var(--i) * .13s); }
+@keyframes emerge {
+  0% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.05) rotate(-75deg); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Botón del sitio original en cada tarjeta */
+.tarjeta { position: relative; }
+.tarjeta__sitio {
+  position: absolute; top: 8px; right: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px;
+  border-radius: 99px; background: rgba(8, 7, 13, .88); color: var(--horizonte); font-size: .9rem; font-weight: 700; box-shadow: inset 0 0 0 1px var(--orbita-2);
+  transition: transform .18s var(--ease), background-color .2s;
+}
+.tarjeta__sitio svg { width: 18px; height: 18px; color: var(--acrecion); }
+.tarjeta__sitio:active { transform: scale(.95); }
+.tarjeta__sello { right: auto; left: 12px; top: 40px; }
+
+/* Entradas al sitio original dentro de cada proyecto */
+.pbarra__sitio svg { width: 22px; height: 22px; color: var(--acrecion); }
+.mira__sitio, .hizo__sitio { flex: none; }
+.mira__sitio svg, .hizo__sitio svg { width: 22px; height: 22px; color: var(--acrecion); }
+.hizo__sitio { width: 100%; margin-top: 12px; }
+.prueba__cabeza .prueba__nota { flex: 1 1 100%; min-width: 0; font: 500 .8rem var(--mono); color: var(--apagado); }
+.enlace { display: inline-flex; align-items: center; min-height: 44px; color: var(--acrecion); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ===================================================================
+   Ventana flotante con el sitio original
+   =================================================================== */
+.ventana { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: clamp(14px, 5vh, 56px) clamp(14px, 4vw, 64px); }
+.ventana[hidden] { display: none; }
+.ventana__fondo { position: absolute; inset: 0; background: rgba(8, 7, 13, .8); animation: aparece .3s ease; transition: opacity .35s; }
+.ventana.is-sale .ventana__fondo { opacity: 0; }
+.ventana__caja {
+  position: relative; display: flex; flex-direction: column; width: min(1240px, 100%); height: min(900px, 100%);
+  border-radius: 22px; overflow: hidden; background: var(--nebulosa); box-shadow: inset 0 0 0 1px var(--orbita-2), 0 30px 80px rgba(0, 0, 0, .55);
+}
+.ventana__barra { display: flex; align-items: center; gap: 10px; flex: none; padding: 8px 10px 8px 18px; background: var(--nebulosa-3); }
+.ventana__puntos { display: flex; gap: 7px; flex: none; }
+.ventana__puntos i { width: 11px; height: 11px; border-radius: 50%; background: var(--orbita-2); }
+.ventana__url { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 99px; background: var(--vacio); font: 500 .9rem var(--mono); color: var(--tenue); }
+.ventana__url svg { width: 14px; height: 14px; flex: none; color: var(--apagado); }
+.ventana__url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ventana__modo { flex: none; }
+.ventana__modo button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; }
+.ventana__modo svg { width: 18px; height: 18px; }
+.ventana .redondo { width: 50px; height: 50px; }
+.ventana .redondo svg { width: 22px; height: 22px; }
+.ventana__cuerpo { position: relative; display: grid; place-items: center; flex: 1; min-height: 0; background: #FFF; transition: background-color .4s; }
+.ventana__cuerpo[data-modo="cel"] { background: var(--vacio); }
+.ventana__marco { width: 100%; height: 100%; overflow: hidden; background: #FFF; transition: width .5s var(--ease), height .5s var(--ease), border-radius .5s var(--ease); }
+.ventana__cuerpo[data-modo="cel"] .ventana__marco { width: min(400px, 100% - 32px); height: calc(100% - 32px); border-radius: 30px; box-shadow: 0 0 0 9px #1B1826; }
+.ventana__marco iframe { display: block; width: 100%; height: 100%; border: 0; background: #FFF; }
+.ventana__estado { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; background: var(--nebulosa); color: var(--tenue); text-align: center; }
+.ventana__estado[hidden] { display: none; }
+.ventana__estado--error b { display: block; margin-bottom: 4px; color: var(--horizonte); font-size: 1.25rem; }
+.ventana__estado--error span { display: block; }
+.ventana__giro { width: 58px; height: 58px; border-radius: 50%; border: 4px solid var(--orbita); border-top-color: var(--acrecion); animation: gira .9s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (max-width: 1000px) {
+  .ventana__modo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 700px), (max-height: 500px) {
+  .ventana { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .ventana__caja { border-radius: 18px; }
+  .ventana__puntos, .ventana__modo { display: none; }
+  .ventana__barra { gap: 6px; padding: 6px 6px 6px 8px; }
+  .ventana__url { padding: 0 12px; font-size: .78rem; }
+  .ventana .redondo { width: 46px; height: 46px; }
+}
+@media (max-width: 700px) {
+  .pbarra__sitio { width: 48px; padding: 0; justify-content: center; }
+  .pbarra__sitio span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tarjeta__sitio { top: auto; right: auto; left: 8px; bottom: 8px; min-height: 40px; padding: 0 12px; font-size: .82rem; }
+}
+@media (hover: hover) {
+  .tarjeta__sitio:hover { background: var(--vacio); }
+  .enlace:hover { color: var(--acrecion-clara); }
+}

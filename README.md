@@ -10,6 +10,11 @@ Sitio estático (HTML, CSS y JavaScript). No hay que instalar ni compilar nada.
 
 ## Cómo se recorre
 
+Primero aparece un agujero negro con la mascota dando vueltas. Al tocarlo, la mascota cae dentro,
+el agujero cubre la pantalla y del otro lado salen las tres tarjetas de los proyectos. En el inicio
+queda un agujero negro chico: al abrir un proyecto, su tarjeta cae en él; si lo tocas, se repite la
+presentación.
+
 En el inicio están los tres proyectos. Cada uno tiene cuatro partes:
 
 1. **Mírala**: la página en computadora y en celular, con sus pantallas reales.
@@ -19,6 +24,14 @@ En el inicio están los tres proyectos. Cada uno tiene cuatro partes:
    - mtaheat: mueve el termómetro de verano a invierno, cambia el idioma y pide un estimado con el mensaje ya escrito.
    - Astra Nova: gira el sistema solar, cambia la velocidad y toca los planetas.
 4. **Cómo se hizo**: lo que hace el proyecto y con qué herramientas, explicadas en palabras sencillas.
+
+### El sitio original, en una ventana
+
+Cada proyecto se puede abrir de verdad en una ventana flotante en medio de la pantalla, sin salir del
+recorrido: botón **Sitio real** en cada tarjeta, **Entrar al sitio** arriba de cada proyecto, y
+también en Mírala, Pruébala y Cómo se hizo. La ventana tiene vista de computadora o de celular,
+recargar y cerrar (o tocar fuera). Necesita internet; sin conexión muestra un aviso para intentar
+otra vez. En modo kiosco los sitios no pueden abrir pestañas nuevas, para que nadie salga del recorrido.
 
 Al completar las cuatro partes se gana el sello del proyecto. Con los tres sellos aparece el cierre.
 
@@ -37,9 +50,10 @@ pantalla completa sola. Quien la abra en su celular o computadora puede leer con
 
 En modo kiosco:
 
-- Si alguien deja un proyecto a medias, a los 75 segundos pregunta "¿Sigues ahí?" y a los 10 más vuelve al inicio.
-- La pantalla final vuelve sola al inicio a los 40 segundos.
-- Si el inicio queda 2 minutos sin tocar, se borran los sellos de la persona anterior.
+- Si alguien deja un proyecto a medias, a los 75 segundos pregunta "¿Sigues ahí?" y a los 10 más vuelve a la presentación.
+- Con un sitio original abierto espera 2 minutos y medio (los toques dentro del sitio no se pueden contar).
+- La pantalla final vuelve sola a la presentación a los 40 segundos.
+- Si el inicio queda 2 minutos sin tocar, se borran los sellos de la persona anterior y vuelve la presentación.
 - Pide a la tablet que no apague la pantalla mientras está abierto.
 
 ## Códigos QR
@@ -67,7 +81,9 @@ Queda en https://yaya2315.github.io/BHC-logros/
 |-----|-------|
 | Textos de los proyectos, puntos para descubrir, herramientas y frases de la mascota | `js/datos.js` |
 | Las demos de "Pruébala" | `js/demos.js` |
-| Tiempos del modo kiosco | `js/recorrido.js`, al inicio (`INACTIVO`, `AVISO`, `INACTIVO_FINAL`, `OLVIDAR`) |
+| Tiempos del modo kiosco | `js/recorrido.js`, al inicio (`INACTIVO`, `AVISO`, `INACTIVO_FINAL`, `OLVIDAR`, `INACTIVO_SITIO`) |
+| Dibujo del agujero negro (disco, colores, inclinación) | `js/agujero.js` |
+| Textos de la presentación | `index.html`, sección `data-portal` |
 | Cuándo se duerme la mascota | `js/mascota.js` → `DORMIR_MS` |
 | Colores | Variables al inicio de `css/recorrido.css` |
 

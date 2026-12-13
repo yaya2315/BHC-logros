@@ -18,7 +18,8 @@
   const INACTIVO = 75;        // segundos sin tocar dentro de un proyecto antes de preguntar
   const AVISO = 10;           // segundos para responder "¿Sigues ahí?"
   const INACTIVO_FINAL = 40;  // el cierre vuelve solo al inicio
-  const OLVIDAR = 120;        // en el inicio, borra el avance de la persona anterior
+  const OLVIDAR = 120;        // en el inicio, borra el avance de la persona anterior y vuelve a la presentación
+  const INACTIVO_SITIO = 150; // con el sitio original abierto (los toques dentro del sitio no se pueden contar)
 
   /* ---------- Estado ---------- */
   const estado = { pantalla: 'inicio', p: 0, c: 0, hechos: {}, vistos: {} };
@@ -43,8 +44,9 @@
     });
     document.body.dataset.pantalla = nombre;
     M.ancla(nombre);
-    M.dormible = nombre === 'inicio';
+    M.dormible = nombre === 'inicio' && !portal.abierto;
     M.callar();
+    if (nombre === 'inicio') mini.play(); else mini.pause();
     S.play('woosh');
     kiosco.reiniciar();
     alEntrar[nombre] && alEntrar[nombre]();
@@ -137,6 +139,7 @@
   /* ---------- Inicio ---------- */
   const tarjetas = $('[data-tarjetas]');
   function pintarTarjetas() {
+    tarjetas.classList.remove('is-emergen');
     tarjetas.innerHTML = P.map((p, i) => {
       const n = estado.hechos[p.id].size;
       return '<li class="tarjeta' + (completo(p.id) ? ' is-completa' : '') + '" style="--i:' + i + '">' +
@@ -146,16 +149,45 @@
         '<span class="tarjeta__avance" aria-label="' + n + ' de 4 partes exploradas">' + C.map((c) => '<i class="' + (estado.hechos[p.id].has(c.id) ? 'is-on' : '') + '"></i>').join('') + '</span>' +
         '<span class="tarjeta__cta">' + (completo(p.id) ? '<svg aria-hidden="true"><use href="#i-check"/></svg> Explorado · Ver otra vez' : n ? 'Seguir explorando' : 'Explorar') + ' <svg aria-hidden="true"><use href="#i-arrow"/></svg></span></span>' +
         (completo(p.id) ? '<span class="tarjeta__sello" aria-hidden="true"><svg><use href="#i-stamp"/></svg></span>' : '') +
-        '</button></li>';
+        '</button>' +
+        '<button type="button" class="tarjeta__sitio" data-sitio-p="' + i + '" aria-label="Entrar al sitio original de ' + esc(p.nombre) + '"><svg aria-hidden="true"><use href="#i-web"/></svg> Sitio real</button>' +
+        '</li>';
     }).join('');
+    // Las tarjetas salen del agujero negro: cada una parte desde su centro
+    const o = origenHoyo();
+    $$('.tarjeta', tarjetas).forEach((li) => {
+      const c = centro(li);
+      li.style.setProperty('--dx', (o.x - c.x).toFixed(0) + 'px');
+      li.style.setProperty('--dy', (o.y - c.y).toFixed(0) + 'px');
+    });
+    void tarjetas.offsetWidth;
+    tarjetas.classList.add('is-emergen');
+  }
+  // Centro del agujero del inicio (o de la mascota si el agujero no se ve en esta pantalla)
+  function origenHoyo() {
+    const r = miniBtn.getBoundingClientRect();
+    if (r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    return centro($('[data-ancla="inicio"]'));
   }
   tarjetas.addEventListener('click', (e) => {
+    const sitio = e.target.closest('[data-sitio-p]');
+    if (sitio) { S.play('toque'); ventana.abrir(P[+sitio.dataset.sitioP], sitio); return; }
     const b = e.target.closest('[data-abrir]');
     if (!b || !navLibre()) return;
-    S.play('toque');
     pantallaCompleta();
     const i = +b.dataset.abrir;
-    abrirProyecto(i, completo(P[i].id) ? 0 : primerPendiente(i));
+    const abrir = () => abrirProyecto(i, completo(P[i].id) ? 0 : primerPendiente(i));
+    if (calma.matches) { S.play('toque'); return abrir(); }
+    // la tarjeta cae en espiral dentro del agujero y del otro lado aparece el proyecto
+    const li = b.closest('.tarjeta'), o = origenHoyo(), c = centro(li);
+    S.play('absorber');
+    mini.pulso();
+    li.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: 'translate(' + (o.x - c.x) * 0.45 + 'px,' + (o.y - c.y) * 0.45 + 'px) scale(.55) rotate(-25deg)', opacity: 1, offset: 0.45 },
+      { transform: 'translate(' + (o.x - c.x) + 'px,' + (o.y - c.y) + 'px) scale(.04) rotate(-80deg)', opacity: 0 }
+    ], { duration: 560, easing: 'cubic-bezier(.55,0,.8,.3)', fill: 'forwards' });
+    setTimeout(abrir, 470);
   });
   // Inclinación al tocar una tarjeta
   tarjetas.addEventListener('pointerdown', (e) => {
@@ -174,8 +206,168 @@
   alEntrar.inicio = () => {
     pintarTarjetas();
     pintarPasaporte();
-    setTimeout(() => { if (estado.pantalla === 'inicio' && !M.dormida) M.decir(sellos() ? 'Te faltan ' + (3 - sellos()) + ' por explorar.' : pick(D.frases.inicio), 2600); }, 900);
+    setTimeout(() => { if (estado.pantalla === 'inicio' && !portal.abierto && !ventana.abierta && !M.dormida) M.decir(sellos() ? 'Te faltan ' + (3 - sellos()) + ' por explorar.' : pick(D.frases.inicio), 2600); }, 900);
   };
+
+  /* ---------- El agujero negro del inicio ---------- */
+  const miniBtn = $('[data-agujero-mini]');
+  const mini = (() => {
+    const h = EV.agujero($('canvas', miniBtn), { particulas: 170, inclina: 0.3 });
+    const colocar = () => { const w = miniBtn.offsetWidth; if (w) h.colocar({ x: w / 2, y: miniBtn.offsetHeight / 2, R: w / 9.6 }); };
+    new ResizeObserver(colocar).observe(miniBtn);
+    return {
+      play() { colocar(); if (miniBtn.offsetWidth) h.play(); },
+      pause: () => h.pause(),
+      pulso: () => h.pulso()
+    };
+  })();
+  miniBtn.addEventListener('click', () => { if (navLibre()) portal.abrir(); });
+
+  /* ---------- Presentación: todo empieza en el agujero negro ---------- */
+  const portal = (() => {
+    const el = $('[data-portal]'), texto = $('[data-portal-texto]'), app = $('.app');
+    const hoyo = EV.agujero($('[data-portal-cv]'), { particulas: innerWidth < 700 ? 320 : 560 });
+    let abierto = false, entrando = false, orbita = -0.6, raf = 0, geo = { x: 0, y: 0, R: 40 };
+    function colocar() {
+      const W = innerWidth, H = innerHeight, t = texto.getBoundingClientRect();
+      let x, y, ancho, alto;
+      if (t.top < H * 0.45 && t.left > W * 0.3) { ancho = t.left; alto = H; x = ancho / 2; y = H / 2; }      // texto a un lado
+      else { ancho = W; alto = t.top; x = W / 2; y = alto / 2 + 10; }                     // texto abajo
+      geo = { x, y, R: clamp(Math.min(ancho / (ancho < 600 ? 8 : 9.4), alto / 5.6), 20, 118) };
+      hoyo.colocar(geo);
+    }
+    // la mascota da vueltas alrededor del agujero mientras espera
+    function orbitar() {
+      if (!abierto || entrando) return;
+      if (!calma.matches) orbita += 0.0055;
+      const sn = Math.sin(orbita), s = geo.R * (1.05 + 0.3 * sn);
+      M.fijar({ x: geo.x + Math.cos(orbita) * geo.R * 3.5, y: geo.y + sn * geo.R * 2, s: clamp(s, 40, 150) });
+      raf = requestAnimationFrame(orbitar);
+    }
+    function abrir() {
+      if (abierto) return;
+      abierto = true; entrando = false;
+      el.hidden = false;
+      el.classList.remove('is-sale', 'is-entrando');
+      document.body.classList.add('con-portal');
+      app.inert = true;
+      mini.pause();
+      hoyo.set({ vel: 1, crece: 1, ya: true });
+      colocar(); hoyo.play();
+      M.dormible = false; M.callar();
+      orbitar();
+      setTimeout(() => { if (abierto && !entrando && innerHeight > 540) M.decir('¡Toca el agujero negro para entrar!', 3000); }, 1600);
+      $('[data-portal-entrar]').focus({ preventScroll: true });
+    }
+    function entrar() {
+      if (!abierto || entrando) return;
+      entrando = true;
+      cancelAnimationFrame(raf);
+      pantallaCompleta();
+      M.callar();
+      M.fijar(null);
+      M.ancla('inicio');
+      el.classList.add('is-entrando');
+      if (calma.matches) return cerrar();
+      hoyo.set({ vel: 6 });
+      hoyo.pulso();
+      M.absorber(geo.x, geo.y);
+      setTimeout(() => hoyo.set({ crece: Math.hypot(innerWidth, innerHeight) / geo.R }), 950);
+      setTimeout(cerrar, 1550);
+    }
+    function cerrar() {
+      abierto = false; entrando = false;
+      document.body.classList.remove('con-portal');
+      el.classList.add('is-sale');
+      app.inert = false;
+      setTimeout(() => { if (abierto) return; el.hidden = true; hoyo.pause(); }, 650);
+      M.dormible = estado.pantalla === 'inicio';
+      if (estado.pantalla === 'inicio') { pintarTarjetas(); pintarPasaporte(); mini.play(); }
+      S.play('woosh');
+      kiosco.reiniciar();
+      setTimeout(() => { if (!abierto && estado.pantalla === 'inicio') M.decir(pick(D.frases.inicio), 2600); }, 2100);
+    }
+    el.addEventListener('click', (e) => { if (!e.target.closest('.portal__texto p, .portal__texto h1')) entrar(); });
+    addEventListener('resize', () => { if (abierto && !entrando) colocar(); });
+    return { abrir, get abierto() { return abierto; } };
+  })();
+
+  /* ---------- Ventana flotante con el sitio original ---------- */
+  const ventana = (() => {
+    const el = $('[data-ventana]'), caja = $('[data-ventana-caja]'), cuerpo = $('[data-ventana-cuerpo]');
+    const ifr = $('[data-ventana-iframe]'), carga = $('[data-ventana-carga]'), error = $('[data-ventana-error]');
+    let abierta = false, proy = null, desde = null, esperando = false, timer = 0;
+    function modo(m) {
+      cuerpo.dataset.modo = m;
+      $$('[data-ventana-modo]', el).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ventanaModo === m)));
+    }
+    function fallo() { esperando = false; clearTimeout(timer); carga.hidden = true; error.hidden = false; }
+    function cargar() {
+      clearTimeout(timer);
+      carga.hidden = false; error.hidden = true;
+      cuerpo.classList.remove('is-lista');
+      // dentro de la tablet del evento no se abren pestañas nuevas; el sitio nunca puede mover esta página
+      ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms' + (esKiosco() ? '' : ' allow-popups allow-popups-to-escape-sandbox'));
+      if (!navigator.onLine) return fallo();
+      esperando = true;
+      ifr.src = 'https://' + proy.url + '/';
+      timer = setTimeout(fallo, 20000);
+    }
+    ifr.addEventListener('load', () => {
+      if (!esperando) return;
+      esperando = false; clearTimeout(timer);
+      carga.hidden = true;
+      cuerpo.classList.add('is-lista');
+    });
+    function abrir(p, boton) {
+      if (abierta) return;
+      abierta = true; proy = p; desde = boton || null;
+      $('[data-ventana-url]').textContent = p.url;
+      $('[data-ventana-titulo]').textContent = 'Sitio original de ' + p.nombre;
+      ifr.title = 'Sitio original de ' + p.nombre;
+      modo('pc');
+      el.hidden = false;
+      el.classList.remove('is-sale');
+      $('.app').inert = true;
+      M.callar(); M.esconder(true);
+      // la ventana sale del botón que la abrió
+      const o = desde ? centro(desde) : { x: innerWidth / 2, y: innerHeight / 2 };
+      const r = caja.getBoundingClientRect();
+      caja.style.transformOrigin = (o.x - r.left).toFixed(0) + 'px ' + (o.y - r.top).toFixed(0) + 'px';
+      if (!calma.matches) caja.animate([
+        { transform: 'scale(.06) rotate(-10deg)', opacity: 0 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 540, easing: 'cubic-bezier(.2,.9,.25,1.04)' });
+      S.play('woosh');
+      cargar();
+      $('.redondo[data-ventana-cerrar]', el).focus({ preventScroll: true });
+      kiosco.reiniciar();
+    }
+    function cerrar() {
+      if (!abierta) return;
+      abierta = false; esperando = false; clearTimeout(timer);
+      el.classList.add('is-sale');
+      const fin = () => { if (abierta) return; el.hidden = true; ifr.src = 'about:blank'; caja.getAnimations().forEach((a) => a.cancel()); };
+      if (calma.matches) fin();
+      else caja.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: 'scale(.05) rotate(12deg)', opacity: 0 }
+      ], { duration: 360, easing: 'cubic-bezier(.6,0,.85,.35)', fill: 'forwards' }).onfinish = fin;
+      $('.app').inert = false;
+      M.esconder(false);
+      S.play('toque');
+      if (desde && desde.isConnected) desde.focus({ preventScroll: true });
+      kiosco.reiniciar();
+    }
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ventana-cerrar]')) return cerrar();
+      const m = e.target.closest('[data-ventana-modo]');
+      if (m) { S.play('voltea'); return modo(m.dataset.ventanaModo); }
+      if (e.target.closest('[data-ventana-recargar], [data-ventana-reintentar]')) { S.play('toque'); cargar(); }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierta) cerrar(); });
+    return { abrir, cerrar, get abierta() { return abierta; } };
+  })();
 
   /* ---------- Un proyecto ---------- */
   // Después de cada cambio de parte o de pantalla se ignoran los toques de navegación por un momento:
@@ -254,6 +446,8 @@
     if (pendiente >= 0) abrirProyecto(pendiente, primerPendiente(pendiente));
     else ir('inicio');
   });
+  $('[data-sitio]').addEventListener('click', (e) => { S.play('toque'); ventana.abrir(P[estado.p], e.currentTarget); });
+  escena.addEventListener('click', (e) => { const b = e.target.closest('[data-sitio-aqui]'); if (b) { S.play('toque'); ventana.abrir(P[estado.p], b); } });
   $('[data-volver]').addEventListener('click', () => { if (!navLibre()) return; S.play('toque'); ir('inicio'); });
 
   function mostrarCapitulo(k, dir) {
@@ -324,6 +518,7 @@
         '<div class="vistas" role="group" aria-label="Pantallas" data-vistas>' + p.pantallas.map((s, k) => '<button type="button" aria-pressed="' + (k === 0) + '" data-k="' + k + '"><img src="' + s.src + '" alt="" draggable="false"><span>' + esc(s.nombre) + '</span></button>').join('') + '</div>' +
         '<p class="mira__resumen">' + esc(p.resumen) + '</p>' +
         '<ul class="claves">' + p.claves.map((k) => '<li>' + esc(k) + '</li>').join('') + '</ul>' +
+        '<button type="button" class="btn btn--fantasma mira__sitio" data-sitio-aqui><svg aria-hidden="true"><use href="#i-web"/></svg> Entrar al sitio original</button>' +
         '</div></div>';
       const esc_ = $('.mira__escenario', caja), img = $('[data-img]', caja);
       const vistas = $('[data-vistas]', caja);
@@ -423,7 +618,7 @@
     /* 3. Pruébala: la recreación de su función estrella */
     prueba(caja, p) {
       caja.innerHTML = '<div class="prueba"><div class="prueba__cabeza"><h3>' + esc(p.demoNombre) + '</h3><p>' + esc(p.demoTexto) + '</p>' +
-        '<span class="prueba__nota">Recreación para probarla aquí · La original está en ' + esc(p.url) + '</span></div><div class="prueba__demo" data-demo></div></div>';
+        '<p class="prueba__nota">Recreación para probarla aquí. <button type="button" class="enlace" data-sitio-aqui>Probar la original en ' + esc(p.url) + '</button></p></div><div class="prueba__demo" data-demo></div></div>';
       const timers = new Set();
       const api = {
         mascota: M, sonido: S, chispas, confeti, centro,
@@ -443,6 +638,7 @@
         '<aside class="hizo__lado">' +
         '<h3>Con qué se hizo</h3><ul class="herramientas">' + p.tecnologia.map((t) => '<li><button type="button" class="herramienta" aria-pressed="false"><span class="herramienta__cara">' + esc(t) + '</span><span class="herramienta__dorso">' + esc(D.herramientas[t] || '') + '</span></button></li>').join('') + '</ul>' +
         '<div class="qr qr--proyecto"><img src="' + p.qr + '" alt="" width="104" height="104" data-qr-img><p><b>Ábrela en tu celular</b><span>' + esc(p.url) + '</span></p></div>' +
+        '<button type="button" class="btn btn--fantasma hizo__sitio" data-sitio-aqui><svg aria-hidden="true"><use href="#i-web"/></svg> O entra aquí mismo</button>' +
         '</aside></div>';
       $$('.herramienta', caja).forEach((b) => b.addEventListener('click', () => {
         const on = b.getAttribute('aria-pressed') !== 'true';
@@ -473,7 +669,7 @@
     setTimeout(() => confeti(innerWidth / 2, innerHeight * 0.35, 200), 300);
     setTimeout(() => { M.festejar(); M.decir('¡Gracias por recorrer los proyectos!', 3000); }, 700);
   };
-  $('[data-reiniciar]').addEventListener('click', () => { if (!navLibre()) return; reiniciarEstado(); ir('inicio'); });
+  $('[data-reiniciar]').addEventListener('click', () => { if (!navLibre()) return; reiniciarEstado(); ir('inicio'); portal.abrir(); });
 
   /* ---------- Mascota ---------- */
   M.on('toque', () => M.decir(pick(D.frases.toque), 1700));
@@ -485,7 +681,7 @@
     function cerrar(volver) {
       if (!caja) return;
       caja.remove(); caja = null;
-      if (volver) { reiniciarEstado(); ir('inicio'); }
+      if (volver) { ventana.cerrar(); reiniciarEstado(); ir('inicio'); portal.abrir(); }
     }
     function preguntar() {
       resta = AVISO;
@@ -498,21 +694,25 @@
       $('button', caja).focus();
       $('button', caja).addEventListener('click', () => { S.play('toque'); reiniciar(); });
     }
+    // tocar dentro del sitio original mueve el foco a la ventana: cuenta como actividad
+    addEventListener('blur', () => { if (ventana.abierta && !caja) ultimo = performance.now(); });
     ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, (e) => { if (!caja) ultimo = performance.now(); else if (caja.contains(e.target)) ultimo = performance.now(); }, { passive: true, capture: true }));
     setInterval(() => {
       if (!esKiosco()) { if (caja) cerrar(false); $('[data-final-reinicio]').textContent = ''; ultimo = performance.now(); return; }
       const quieto = (performance.now() - ultimo) / 1000;
-      if (estado.pantalla === 'inicio') {
-        if (quieto > OLVIDAR && sellos() + P.reduce((t, p) => t + estado.hechos[p.id].size, 0) > 0) { reiniciarEstado(); pintarTarjetas(); pintarPasaporte(); }
+      const sitio = ventana.abierta;
+      if (portal.abierto) return;
+      if (!sitio && estado.pantalla === 'inicio') {
+        if (quieto > OLVIDAR) { reiniciarEstado(); pintarPasaporte(); portal.abrir(); }
         return;
       }
-      if (estado.pantalla === 'final') {
+      if (!sitio && estado.pantalla === 'final') {
         const r = Math.ceil(INACTIVO_FINAL - quieto);
         $('[data-final-reinicio]').textContent = r <= 15 && r > 0 ? 'Volvemos al inicio en ' + r + ' s.' : '';
-        if (quieto >= INACTIVO_FINAL) { reiniciarEstado(); ir('inicio'); }
+        if (quieto >= INACTIVO_FINAL) { reiniciarEstado(); ir('inicio'); portal.abrir(); }
         return;
       }
-      if (!caja && quieto >= INACTIVO) preguntar();
+      if (!caja && quieto >= (sitio ? INACTIVO_SITIO : INACTIVO)) preguntar();
       if (caja) {
         resta--;
         $('[data-n]', caja).textContent = Math.max(0, resta);
@@ -524,4 +724,5 @@
   })();
 
   ir('inicio');
+  portal.abrir();
 })();
