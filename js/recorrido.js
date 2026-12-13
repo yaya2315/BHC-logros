@@ -509,18 +509,18 @@
         '<div class="mira">' +
         '<div class="mira__escenario" data-modo="pc">' +
         '<div class="dispositivo dispositivo--pc"><div class="nav-real"><i></i><i></i><i></i><span>' + esc(p.url) + '</span></div><img class="dispositivo__img" data-img src="' + p.pantallas[0].src + '" alt="' + esc(p.pantallas[0].alt) + '" draggable="false"></div>' +
-        '<div class="dispositivo dispositivo--cel"><span class="dispositivo__muesca" aria-hidden="true"></span><div class="dispositivo__pantalla"><img src="' + p.movil + '" alt="' + esc(p.nombre) + ' en un celular" draggable="false"></div></div>' +
+        '<div class="dispositivo dispositivo--cel"><span class="dispositivo__muesca" aria-hidden="true"></span><div class="dispositivo__pantalla"><img data-img-cel src="' + p.pantallas[0].movil + '" alt="' + esc(p.pantallas[0].alt) + ', en un celular" draggable="false"></div></div>' +
         '</div>' +
         '<div class="mira__panel">' +
         '<div class="segmentos" role="group" aria-label="Ver en">' +
         '<button type="button" aria-pressed="true" data-modo-btn="pc"><svg aria-hidden="true"><use href="#i-pc"/></svg> Computadora</button>' +
         '<button type="button" aria-pressed="false" data-modo-btn="cel"><svg aria-hidden="true"><use href="#i-cel"/></svg> Celular</button></div>' +
-        '<div class="vistas" role="group" aria-label="Pantallas" data-vistas>' + p.pantallas.map((s, k) => '<button type="button" aria-pressed="' + (k === 0) + '" data-k="' + k + '"><img src="' + s.src + '" alt="" draggable="false"><span>' + esc(s.nombre) + '</span></button>').join('') + '</div>' +
+        '<div class="vistas" role="group" aria-label="Pantallas" data-vistas>' + p.pantallas.map((s, k) => '<button type="button" aria-pressed="' + (k === 0) + '" data-k="' + k + '"><span class="vistas__mini"><img src="' + s.src + '" alt="" draggable="false"><img src="' + s.movil + '" alt="" draggable="false"></span><span>' + esc(s.nombre) + '</span></button>').join('') + '</div>' +
         '<p class="mira__resumen">' + esc(p.resumen) + '</p>' +
         '<ul class="claves">' + p.claves.map((k) => '<li>' + esc(k) + '</li>').join('') + '</ul>' +
         '<button type="button" class="btn btn--fantasma mira__sitio" data-sitio-aqui><svg aria-hidden="true"><use href="#i-web"/></svg> Entrar al sitio original</button>' +
         '</div></div>';
-      const esc_ = $('.mira__escenario', caja), img = $('[data-img]', caja);
+      const esc_ = $('.mira__escenario', caja), img = $('[data-img]', caja), imgCel = $('[data-img-cel]', caja);
       const vistas = $('[data-vistas]', caja);
       let celular = false, cambios = 0;
       const avanzar = () => { if (++cambios >= 1) marcar('mira'); };
@@ -529,7 +529,8 @@
         if (esc_.dataset.modo === modo) return;
         esc_.dataset.modo = modo;
         $$('[data-modo-btn]', caja).forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-        vistas.classList.toggle('is-oculta', modo === 'cel');
+        // las mismas vistas, ahora con las pantallas del dispositivo elegido
+        vistas.classList.toggle('is-cel', modo === 'cel');
         S.play('woosh');
         if (modo === 'cel' && !celular) { celular = true; M.decir('Así se ve en un celular: todo se acomoda a la pantalla.', 2600); }
         avanzar();
@@ -538,8 +539,14 @@
         const b = e.target.closest('[data-k]');
         if (!b) return;
         const s = p.pantallas[+b.dataset.k];
-        img.classList.add('is-cambia');
-        setTimeout(() => { img.src = s.src; img.alt = s.alt; img.classList.remove('is-cambia'); }, 180);
+        const visible = esc_.dataset.modo === 'cel' ? imgCel : img;
+        visible.classList.add('is-cambia');
+        setTimeout(() => {
+          img.src = s.src; img.alt = s.alt;
+          imgCel.src = s.movil; imgCel.alt = s.alt + ', en un celular';
+          visible.classList.remove('is-cambia');
+          imgCel.parentElement.scrollTop = 0;
+        }, 180);
         $$('[data-k]', vistas).forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
         S.play('voltea');
         avanzar();

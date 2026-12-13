@@ -89,4 +89,7 @@ Queda en https://yaya2315.github.io/BHC-logros/
 
 Los puntos de "Descúbrela" se ubican con `x` y `y` en porcentaje sobre la captura.
 
+Cada pantalla de un proyecto tiene dos capturas en `js/datos.js`: `src` (computadora) y `movil`
+(celular, 390 × 844 a 1.5x). En Mírala las miniaturas cambian según el dispositivo elegido.
+
 Después de cambiar CSS o JS, sube el número `?v=` en `index.html` para que la tablet no use la versión vieja.

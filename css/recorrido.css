@@ -752,3 +752,24 @@ body.con-portal .app { opacity: 0; }
   .tarjeta__sitio:hover { background: var(--vacio); }
   .enlace:hover { color: var(--acrecion-clara); }
 }
+
+/* Mírala: cada vista existe en computadora y en celular; las miniaturas siguen al dispositivo elegido */
+.vistas__mini { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 9px; background: var(--vacio); transition: aspect-ratio .45s var(--ease); }
+.vistas button .vistas__mini img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: top; transition: opacity .35s, transform .45s var(--ease); }
+.vistas__mini img + img { opacity: 0; transform: translateY(14%); }
+.vistas.is-cel .vistas__mini { aspect-ratio: 4 / 5; }
+.vistas.is-cel .vistas__mini img:first-child { opacity: 0; transform: translateY(-10%); }
+.vistas.is-cel .vistas__mini img + img { opacity: 1; transform: none; }
+.dispositivo__pantalla img { transition: opacity .18s, transform .3s var(--ease); }
+.dispositivo__pantalla img.is-cambia { opacity: 0; transform: scale(.97); }
+
+/* La cita: en pantallas que se desplazan va al final del contenido, con aire, en vez de flotar encima */
+.cita--flujo { display: none; }
+@media (max-width: 700px), (max-height: 600px) {
+  .cita:not(.cita--flujo) { display: none; }
+  .cita--flujo {
+    display: block; position: static; left: auto; transform: none; opacity: 1; flex: none;
+    margin: 12px 0 0; padding: 36px 0 max(28px, calc(env(safe-area-inset-bottom) + 20px));
+    border-top: 1px solid var(--orbita); text-align: center; pointer-events: auto;
+  }
+}

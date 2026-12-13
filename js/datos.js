@@ -19,7 +19,7 @@
         movil: img('hornilla-movil'),
         pantallas: [
           {
-            src: img('hornilla-desktop'), nombre: 'Portada', alt: 'Portada de La Hornilla de Zaid: tacos y salsas con botón para pedir en línea',
+            src: img('hornilla-desktop'), movil: img('hornilla-movil'), nombre: 'Portada', alt: 'Portada de La Hornilla de Zaid: tacos y salsas con botón para pedir en línea',
             puntos: [
               { x: 64, y: 43.5, t: 'Solo delivery', d: 'Lo más importante se dice de entrada: el servicio es a domicilio en Sonsonate.' },
               { x: 62, y: 52.3, t: 'Pedir en línea', d: 'Lleva al pedido: se arma un carrito, se marca la ubicación en un mapa y se envía por WhatsApp.' },
@@ -29,14 +29,14 @@
             ]
           },
           {
-            src: img('hornilla-detalle1'), nombre: 'Opiniones', alt: 'Sección de opiniones de clientes y canal de WhatsApp',
+            src: img('hornilla-detalle1'), movil: img('hornilla-movil2'), nombre: 'Opiniones', alt: 'Sección de opiniones de clientes y canal de WhatsApp',
             puntos: [
               { x: 74, y: 13, t: 'Opiniones reales', d: 'Se publican todas las reseñas, buenas o malas, y el dueño las responde desde su panel.' },
               { x: 31, y: 59.7, t: 'Dejar mi reseña', d: 'El cliente deja su opinión desde la misma página.' },
               { x: 50, y: 91, t: 'Canal de WhatsApp', d: 'Las promociones de la semana llegan directo al WhatsApp de quien sigue el canal.' }
             ]
           },
-          { src: img('hornilla-detalle2'), nombre: 'Canal y pie', alt: 'Canal de WhatsApp y pie de página', puntos: [] }
+          { src: img('hornilla-detalle2'), movil: img('hornilla-movil3'), nombre: 'Canal y pie', alt: 'Canal de WhatsApp y pie de página', puntos: [] }
         ],
         hechos: [
           { t: 'Lo que ve el cliente', d: 'Inicio, menú, pedido y ubicación. El pedido se arma en un carrito, se marca la ubicación en un mapa y se envía por WhatsApp.' },
@@ -60,7 +60,7 @@
         movil: img('mtaheat-movil'),
         pantallas: [
           {
-            src: img('mtaheat-desktop'), nombre: 'Portada', alt: 'Portada de More Than Air and Heating con termómetro interactivo',
+            src: img('mtaheat-desktop'), movil: img('mtaheat-movil'), nombre: 'Portada', alt: 'Portada de More Than Air and Heating con termómetro interactivo',
             puntos: [
               { x: 66.5, y: 47, t: 'Termómetro interactivo', d: 'Cambia entre verano e invierno, la misma idea del logo: mitad sol, mitad copo de nieve. Pruébalo en "Pruébala".' },
               { x: 60, y: 8.8, t: 'Inglés y español', d: 'Un botón cambia el idioma de todo el sitio.' },
@@ -70,7 +70,7 @@
             ]
           },
           {
-            src: img('mtaheat-detalle1'), nombre: 'Credenciales', alt: 'Sección de credenciales de la empresa',
+            src: img('mtaheat-detalle1'), movil: img('mtaheat-movil2'), nombre: 'Credenciales', alt: 'Sección de credenciales de la empresa',
             puntos: [
               { x: 26.5, y: 50, t: 'A quién contratas', d: 'Una sección para que el cliente confíe: años de experiencia y respaldo.' },
               { x: 55, y: 37, t: 'Licencia', d: 'El número de licencia y un enlace a todas las credenciales.' },
@@ -78,7 +78,7 @@
               { x: 28, y: 88, t: 'Zona de servicio', d: 'Las ciudades donde trabajan; el sitio también tiene un mapa de la zona.' }
             ]
           },
-          { src: img('mtaheat-detalle2'), nombre: 'Contacto', alt: 'Pie de página con datos de contacto', puntos: [] }
+          { src: img('mtaheat-detalle2'), movil: img('mtaheat-movil3'), nombre: 'Contacto', alt: 'Pie de página con datos de contacto', puntos: [] }
         ],
         hechos: [
           { t: 'Verano e invierno en la portada', d: 'Un termómetro interactivo cambia entre calor y frío, la misma idea del logo nuevo.' },
@@ -102,7 +102,7 @@
         movil: img('astranova-movil'),
         pantallas: [
           {
-            src: img('astranova-desktop'), nombre: 'Portada', alt: 'Portada de Astra Nova con el título Explora sin límites',
+            src: img('astranova-desktop'), movil: img('astranova-movil'), nombre: 'Portada', alt: 'Portada de Astra Nova con el título Explora sin límites',
             puntos: [
               { x: 30, y: 35, t: 'Portada que atrapa', d: 'Título grande sobre un fondo de aurora que se genera en vivo.' },
               { x: 3.6, y: 44, t: 'Navegación lateral', d: 'Inicio, sistema, historia, constelaciones, galería y misiones.' },
@@ -111,7 +111,7 @@
             ]
           },
           {
-            src: img('astranova-detalle2'), nombre: 'Sistema solar', alt: 'Sistema solar interactivo de Astra Nova',
+            src: img('astranova-detalle2'), movil: img('astranova-movil2'), nombre: 'Sistema solar', alt: 'Sistema solar interactivo de Astra Nova',
             puntos: [
               { x: 51, y: 83, t: 'Sistema solar en 3D', d: 'Se arrastra para girar y cada planeta revela sus secretos. Pruébalo en "Pruébala".' },
               { x: 14, y: 49, t: 'Modo inmersivo', d: 'Pantalla completa para explorar sin distracciones.' },
@@ -119,7 +119,7 @@
             ]
           },
           {
-            src: img('astranova-detalle1'), nombre: 'Historia', alt: 'Modo historia de Astra Nova',
+            src: img('astranova-detalle1'), movil: img('astranova-movil3'), nombre: 'Historia', alt: 'Modo historia de Astra Nova',
             puntos: [
               { x: 24, y: 57, t: 'Capítulos', d: 'Cinco capítulos, desde el origen hasta el destino del universo.' },
               { x: 17, y: 82, t: 'Un reto en cada capítulo', d: 'Ordenar, responder, verdadero o falso o conectar.' }
