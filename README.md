@@ -1,6 +1,8 @@
 # Proyectos — black hole code
 
-Recorrido para tablet de la celebración de talentos. Muestra los proyectos del estudio
+Recorrido de la celebración de talentos, pensado para una tablet pero adaptable: también se ve bien
+en celular (vertical u horizontal), laptop y pantallas grandes. En pantallas chicas cada vista se
+desplaza y los botones para avanzar quedan fijos abajo. Muestra los proyectos del estudio
 (La Hornilla de Zaid, More Than Air and Heating y Astra Nova) para que cada persona los explore tocando,
 con la mascota de black hole code como guía.
 
@@ -28,7 +30,12 @@ La mascota se puede tocar, arrastrar y lanzar; se duerme si nadie toca el inicio
 2. Pon la tablet con el volumen arriba: los sonidos se generan en el momento, no hay archivos de audio.
 3. Si usas el navegador normal, toca el ícono de pantalla completa (arriba a la derecha del inicio).
 
-Funciona solo:
+El modo kiosco (volver solo al inicio) se activa únicamente a pantalla completa, cuando está
+instalada como app o si abres la dirección con `?kiosco` al final
+(https://yaya2315.github.io/BHC-logros/?kiosco). En la tablet, al tocar un proyecto se pone en
+pantalla completa sola. Quien la abra en su celular o computadora puede leer con calma.
+
+En modo kiosco:
 
 - Si alguien deja un proyecto a medias, a los 75 segundos pregunta "¿Sigues ahí?" y a los 10 más vuelve al inicio.
 - La pantalla final vuelve sola al inicio a los 40 segundos.

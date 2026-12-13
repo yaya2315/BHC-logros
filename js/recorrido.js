@@ -39,6 +39,7 @@
       const on = p.dataset.pantalla === nombre;
       p.classList.toggle('is-activa', on);
       p.toggleAttribute('inert', !on);
+      if (on) p.scrollTop = 0;
     });
     document.body.dataset.pantalla = nombre;
     M.ancla(nombre);
@@ -107,7 +108,12 @@
   const pintarSonido = () => { btnSonido.setAttribute('aria-pressed', String(!S.mudo)); btnSonido.classList.toggle('is-mudo', S.mudo); };
   btnSonido.addEventListener('click', () => { S.alternar(); pintarSonido(); });
   pintarSonido();
-  const tactil = matchMedia('(pointer: coarse)').matches;
+  // Tablet: pantalla táctil de al menos 600 px por lado. Ahí se pide pantalla completa al tocar un proyecto.
+  const tactil = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) >= 600;
+  // Modo kiosco (volver solo al inicio): a pantalla completa, instalada como app o con ?kiosco en la dirección.
+  const conKiosco = new URLSearchParams(location.search).has('kiosco');
+  const modoApp = matchMedia('(display-mode: fullscreen), (display-mode: standalone)');
+  const esKiosco = () => conKiosco || modoApp.matches || !!document.fullscreenElement;
   function pantallaCompleta(forzar) {
     const d = document.documentElement;
     if (document.fullscreenElement || !(tactil || forzar)) return;
@@ -237,6 +243,8 @@
       setTimeout(() => viejo.remove(), 420);
     }
     escena.appendChild(caja);
+    const pant = escena.closest('.pantalla');
+    if (pant.scrollTop > 0) pant.scrollTo({ top: 0, behavior: calma.matches ? 'auto' : 'smooth' });
     RENDER[c.id](caja, p);
     pintarNavCap();
     if (c.pista) setTimeout(() => { if (estado.pantalla === 'proyecto' && estado.c === k) M.decir(c.pista, 3200); }, 650);
@@ -464,6 +472,7 @@
     }
     ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, (e) => { if (!caja) ultimo = performance.now(); else if (caja.contains(e.target)) ultimo = performance.now(); }, { passive: true, capture: true }));
     setInterval(() => {
+      if (!esKiosco()) { if (caja) cerrar(false); $('[data-final-reinicio]').textContent = ''; ultimo = performance.now(); return; }
       const quieto = (performance.now() - ultimo) / 1000;
       if (estado.pantalla === 'inicio') {
         if (quieto > OLVIDAR && sellos() + P.reduce((t, p) => t + estado.hechos[p.id].size, 0) > 0) { reiniciarEstado(); pintarTarjetas(); pintarPasaporte(); }

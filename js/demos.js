@@ -125,6 +125,9 @@
         burbuja.innerHTML = '<span class="hz-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></span>';
         chat.appendChild(burbuja);
         chat.scrollTop = chat.scrollHeight;
+        // En pantallas chicas el negocio queda abajo: bajar para ver llegar el pedido
+        const wa = chat.closest('.hz-wa'), rw = wa.getBoundingClientRect();
+        if (rw.top < 0 || rw.bottom > innerHeight) api.despues(500, () => wa.scrollIntoView({ behavior: calma.matches ? 'auto' : 'smooth', block: 'start' }));
         api.despues(900, () => {
           burbuja.innerHTML = '<b>¡Hola! Quiero hacer un pedido:</b>' + lineas.map((l) => '<span>• ' + l + '</span>').join('') +
             '<span class="hz-msg__mapa" aria-hidden="true"><i style="left:' + pin.x + '%;top:' + pin.y + '%"></i></span><span>Entrega: ubicación marcada en el mapa</span><time>ahora</time>';
