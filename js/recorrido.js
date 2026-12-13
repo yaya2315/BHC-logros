@@ -151,7 +151,7 @@
   }
   tarjetas.addEventListener('click', (e) => {
     const b = e.target.closest('[data-abrir]');
-    if (!b) return;
+    if (!b || !navLibre()) return;
     S.play('toque');
     pantallaCompleta();
     const i = +b.dataset.abrir;
@@ -178,12 +178,24 @@
   };
 
   /* ---------- Un proyecto ---------- */
+  // Después de cada cambio de parte o de pantalla se ignoran los toques de navegación por un momento:
+  // así un toque doble (o tocar otra vez mientras corre la animación) avanza solo un paso.
+  const PAUSA_NAV = 500;
+  let navHasta = 0;
+  function navLibre() {
+    const t = performance.now();
+    if (t < navHasta) return false;
+    navHasta = t + PAUSA_NAV;
+    return true;
+  }
   const escena = $('[data-escena]');
   const navCap = $('[data-capitulos]');
   let limpiar = [];
   function salirCapitulo() { limpiar.forEach((f) => { try { f(); } catch (e) { /* nada */ } }); limpiar = []; }
 
   function abrirProyecto(i, c) {
+    // Otro proyecto (o volver desde el inicio): quitar ya lo que quedó en escena, sin animación de salida
+    if (estado.p !== i || estado.pantalla !== 'proyecto') { salirCapitulo(); escena.replaceChildren(); }
     estado.p = i;
     const p = P[i];
     $('[data-p-nombre]').textContent = p.nombre;
@@ -191,6 +203,15 @@
     document.body.dataset.proyecto = p.id;
     if (estado.pantalla !== 'proyecto') ir('proyecto');
     mostrarCapitulo(c || 0, 0);
+  }
+
+  // El proyecto que sigue en la lista (y vuelve a empezar al llegar al final) que aún no tiene sello
+  function siguientePendiente() {
+    for (let d = 1; d < P.length; d++) {
+      const k = (estado.p + d) % P.length;
+      if (!completo(P[k].id)) return k;
+    }
+    return -1;
   }
 
   function pintarNavCap() {
@@ -205,7 +226,7 @@
     $('[data-anterior-txt]').textContent = 'Anterior';
     let sig = 'Siguiente: ' + (estado.c < C.length - 1 ? C[estado.c + 1].nombre : '');
     if (ultimo) {
-      const pendiente = P.findIndex((q, k) => k !== estado.p && !completo(q.id));
+      const pendiente = siguientePendiente();
       sig = sellos() === P.length ? 'Terminar recorrido' : pendiente >= 0 ? 'Siguiente proyecto' : 'Volver a los proyectos';
     }
     $('[data-siguiente-txt]').textContent = sig;
@@ -214,19 +235,26 @@
     const b = e.target.closest('[data-cap]');
     if (!b) return;
     const k = +b.dataset.cap;
-    if (k !== estado.c) { S.play('toque'); mostrarCapitulo(k, k > estado.c ? 1 : -1); }
+    if (k === estado.c || !navLibre()) return;
+    S.play('toque');
+    mostrarCapitulo(k, k > estado.c ? 1 : -1);
   });
-  $('[data-anterior]').addEventListener('click', () => { if (estado.c > 0) { S.play('toque'); mostrarCapitulo(estado.c - 1, -1); } });
+  $('[data-anterior]').addEventListener('click', () => {
+    if (estado.c === 0 || !navLibre()) return;
+    S.play('toque');
+    mostrarCapitulo(estado.c - 1, -1);
+  });
   $('[data-siguiente]').addEventListener('click', () => {
+    if (!navLibre()) return;
     S.play('toque');
     if (estado.c < C.length - 1) return mostrarCapitulo(estado.c + 1, 1);
     marcar(C[estado.c].id);
     if (sellos() === P.length) return ir('final');
-    const pendiente = P.findIndex((q, k) => k !== estado.p && !completo(q.id));
+    const pendiente = siguientePendiente();
     if (pendiente >= 0) abrirProyecto(pendiente, primerPendiente(pendiente));
     else ir('inicio');
   });
-  $('[data-volver]').addEventListener('click', () => { S.play('toque'); ir('inicio'); });
+  $('[data-volver]').addEventListener('click', () => { if (!navLibre()) return; S.play('toque'); ir('inicio'); });
 
   function mostrarCapitulo(k, dir) {
     salirCapitulo();
@@ -236,12 +264,12 @@
     const caja = document.createElement('div');
     caja.className = 'capa capa--' + c.id;
     caja.style.setProperty('--dir', dir || 0);
-    const viejo = escena.firstElementChild;
-    if (viejo) {
+    // Cada capa que sigue en escena sale (si hubo cambios muy seguidos puede haber más de una)
+    escena.querySelectorAll(':scope > .capa:not(.is-sale)').forEach((viejo) => {
       viejo.classList.add('is-sale');
       viejo.style.setProperty('--dir', dir || 0);
       setTimeout(() => viejo.remove(), 420);
-    }
+    });
     escena.appendChild(caja);
     const pant = escena.closest('.pantalla');
     if (pant.scrollTop > 0) pant.scrollTo({ top: 0, behavior: calma.matches ? 'auto' : 'smooth' });
@@ -445,7 +473,7 @@
     setTimeout(() => confeti(innerWidth / 2, innerHeight * 0.35, 200), 300);
     setTimeout(() => { M.festejar(); M.decir('¡Gracias por recorrer los proyectos!', 3000); }, 700);
   };
-  $('[data-reiniciar]').addEventListener('click', () => { reiniciarEstado(); ir('inicio'); });
+  $('[data-reiniciar]').addEventListener('click', () => { if (!navLibre()) return; reiniciarEstado(); ir('inicio'); });
 
   /* ---------- Mascota ---------- */
   M.on('toque', () => M.decir(pick(D.frases.toque), 1700));
