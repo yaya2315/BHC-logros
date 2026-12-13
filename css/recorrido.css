@@ -775,3 +775,7 @@ body.con-portal .app { opacity: 0; }
     border-top: 1px solid var(--orbita); text-align: center; pointer-events: auto;
   }
 }
+
+/* La mascota enojada: el texto se marca y la burbuja tiembla una vez */
+.mascota__nota.is-fuerte { font-weight: 700; animation: notaTiembla .5s ease-in-out; }
+@keyframes notaTiembla { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 4px 0; } }

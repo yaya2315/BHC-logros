@@ -3,7 +3,8 @@
    - Vive en un "ancla" de cada pantalla (elementos [data-ancla]) y flota ahí.
    - Se toca (salta y habla), se arrastra y se lanza: rebota en las orillas y luego vuelve a su sitio.
    - Se duerme si nadie toca la pantalla y despierta con el primer toque.
-   - Festeja, se pone triste, gira y puede caer en el agujero negro del mapa. */
+   - Festeja, se pone triste, gira y puede caer en el agujero negro del mapa.
+   - Si la tocan muchas veces seguidas se enoja: lo dice, se va, se asoma por un borde y vuelve. */
 (function () {
   'use strict';
   const EV = window.EV = window.EV || {};
@@ -39,7 +40,10 @@
   // Estado
   let x = window.innerWidth / 2, y = window.innerHeight / 2, s = 160;
   let vx = 0, vy = 0, giro = 0, vgiro = 0;
-  let modo = 'casa';            // casa | arrastre | vuelo | quieta | absorbida
+  let modo = 'casa';            // casa | arrastre | vuelo | quieta | absorbida | guion
+  let guion = null;             // { x, y, s, giro, vel, tocable } cuando sigue una escena (enojo)
+  let toques = 0, ultimoToqueMascota = 0;
+  const OLVIDA_TOQUES = 15000;  // tras este tiempo sin tocarla, vuelve a contar desde cero
   let anclaEl = null, anclaFija = null;
   let mira = { x: x + 100, y: y - 40 };
   let angulo = -26;
@@ -104,14 +108,28 @@
     girar() {
       return animar([{ transform: 'rotate(0)' }, { transform: 'rotate(720deg)' }], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)' });
     },
+    enojada() {
+      return animar([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.16) translateX(-5%) rotate(-6deg)', offset: 0.1 },
+        { transform: 'scale(1.16) translateX(5%) rotate(6deg)', offset: 0.2 },
+        { transform: 'scale(1.16) translateX(-5%) rotate(-6deg)', offset: 0.3 },
+        { transform: 'scale(1.16) translateX(5%) rotate(6deg)', offset: 0.4 },
+        { transform: 'scale(1.2) translateY(-4%)', offset: 0.55 },
+        { transform: 'scale(1.12) translateX(-3%) rotate(-3deg)', offset: 0.7 },
+        { transform: 'scale(1.12) translateX(3%) rotate(3deg)', offset: 0.85 },
+        { transform: 'scale(1)' }
+      ], { duration: 1400, easing: 'ease-in-out' });
+    },
     aparecer() {
       return animar([{ transform: 'scale(0) rotate(-180deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(10deg)', opacity: 1, offset: 0.7 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 700 });
     }
   };
 
   /* ---------- Hablar ---------- */
-  function decir(texto, ms) {
+  function decir(texto, ms, fuerte) {
     nota.textContent = texto;
+    nota.classList.toggle('is-fuerte', !!fuerte);
     nota.classList.add('is-on');
     notaHasta = performance.now() + (ms || Math.max(2200, texto.length * 70));
   }
@@ -150,6 +168,11 @@
   let arrastre = null;
   asa.addEventListener('pointerdown', (e) => {
     if (modo === 'absorbida') return;
+    if (modo === 'guion') {
+      e.preventDefault();
+      if (guion && guion.tocable && guion.alTocar) guion.alTocar();
+      return;
+    }
     e.preventDefault();
     asa.setPointerCapture(e.pointerId);
     arrastre = { id: e.pointerId, dx: x - e.clientX, dy: y - e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), movio: false, hist: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
@@ -178,7 +201,12 @@
     arrastre = null;
     el.classList.remove('is-asida');
     if (!a.movio) {
-      emitir('toque');
+      const t = performance.now();
+      if (t - ultimoToqueMascota > OLVIDA_TOQUES) toques = 0;
+      ultimoToqueMascota = t;
+      toques++;
+      emitir('toque', { n: toques });
+      if (modo === 'guion') return;
       poses.saltar();
       return;
     }
@@ -217,6 +245,7 @@
     absorber(a.x, a.y, atractor.alCaer);
   }
   function absorber(cx, cy, listo) {
+    cancelarEscena();
     modo = 'absorbida';
     callar();
     EV.sonido && EV.sonido.play('absorber');
@@ -242,6 +271,54 @@
         listo && listo();
       }, 600);
     })(t0);
+  }
+
+  /* ---------- Enojo: lo dice, se va, se asoma por un borde y vuelve ---------- */
+  let escena = [];
+  function cancelarEscena() { escena.forEach(clearTimeout); escena = []; guion = null; if (modo === 'guion') modo = 'casa'; }
+  const luego = (ms, fn) => escena.push(setTimeout(fn, ms));
+  function enojarse(fr) {
+    if (modo === 'guion' || modo === 'absorbida') return;
+    cancelarEscena();
+    despertar();
+    const W = window.innerWidth, H = window.innerHeight;
+    modo = 'guion'; vx = vy = 0;
+    guion = { x, y, s: s * 1.08, giro: 0, vel: 8, tocable: false };
+    // 1. se enoja y lo dice con tiempo para leerlo
+    EV.sonido && EV.sonido.play('error');
+    poses.enojada();
+    decir(fr.enojo, 4200, true);
+    // 2. se va volando por el lado más cercano
+    luego(3900, () => {
+      callar();
+      EV.sonido && EV.sonido.play('woosh');
+      const izq = x < W / 2;
+      guion = { x: izq ? -s * 1.4 : W + s * 1.4, y: y - H * 0.08, s, giro: izq ? -540 : 540, vel: 3.2, tocable: false };
+    });
+    // 3. un ratito después se asoma por un borde
+    luego(8200, () => {
+      const W2 = window.innerWidth, H2 = window.innerHeight, t = Math.max(70, Math.min(150, s));
+      const borde = ['izq', 'der', 'abajo'][Math.floor(Math.random() * 3)];
+      let px, py, gx, gy, rot;
+      if (borde === 'izq') { py = gy = H2 * (0.3 + Math.random() * 0.4); px = -t; gx = t * 0.12; rot = 30; }
+      else if (borde === 'der') { py = gy = H2 * (0.3 + Math.random() * 0.4); px = W2 + t; gx = W2 - t * 0.12; rot = -30; }
+      else { px = gx = W2 * (0.25 + Math.random() * 0.5); py = H2 + t; gy = H2 - t * 0.1; rot = 0; }
+      x = px; y = py; giro = rot;
+      guion = { x: gx, y: gy, s: t, giro: rot, vel: 2.6, tocable: true, alTocar: () => volver(fr.encontrada) };
+      EV.sonido && EV.sonido.play('rebote');
+      luego(900, () => decir(fr.asoma, 3200));
+    });
+    // 4. vuelve a su lugar
+    luego(12800, () => volver(fr.vuelve));
+  }
+  function volver(texto) {
+    escena.forEach(clearTimeout); escena = [];
+    guion = null; modo = 'casa'; vx = vy = 0;
+    toques = 0;
+    ultimoToque = performance.now();  // que no se duerma apenas regresa
+    callar();
+    EV.sonido && EV.sonido.play('cometa');
+    setTimeout(() => { if (modo === 'casa') { poses.saltar(); decir(texto, 3000); } }, 650);
   }
 
   /* ---------- Bucle ---------- */
@@ -292,6 +369,12 @@
         modo = 'quieta';
         quietaHasta = ahora + 1400;
       }
+    } else if (modo === 'guion' && guion) {
+      // sigue la escena: se desliza hacia el punto que marca el guion
+      const f = Math.min(1, dt * guion.vel);
+      x += (guion.x - x) * f; y += (guion.y - y) * f;
+      s += (guion.s - s) * f;
+      giro += (guion.giro - giro) * f;
     } else if (modo === 'quieta') {
       giro += ((Math.round(giro / 360) * 360) - giro) * Math.min(1, dt * 5);
       if (ahora > quietaHasta) {
@@ -305,6 +388,7 @@
     let meta;
     if (dormida) meta = 70;
     else if (modo === 'vuelo') meta = Math.atan2(vy, vx) * 180 / Math.PI + 19.3;
+    else if (modo === 'guion') meta = Math.atan2(H / 2 - y, W / 2 - x) * 180 / Math.PI + 19.3;
     else meta = Math.atan2(mira.y - y, mira.x - x) * 180 / Math.PI + 19.3;
     let dif = ((meta - angulo + 540) % 360) - 180;
     angulo += dif * Math.min(1, dt * 8);
@@ -317,7 +401,7 @@
     const ar = Math.max(56, s * 0.9);
     asa.style.width = asa.style.height = ar + 'px';
     asa.style.transform = 'translate(' + (x - ar / 2).toFixed(1) + 'px,' + (y - ar / 2 + flota).toFixed(1) + 'px)';
-    asa.style.display = (escondida || modo === 'absorbida') ? 'none' : 'block';
+    asa.style.display = (escondida || modo === 'absorbida' || (modo === 'guion' && !(guion && guion.tocable))) ? 'none' : 'block';
 
     // Burbuja y zzz junto a la mascota
     if (notaHasta && ahora > notaHasta) callar();
@@ -332,7 +416,7 @@
         nx = x + s / 2 + 12;
         if (nx + nw > W - 8) nx = x - s / 2 - nw - 12;
       }
-      nota.style.transform = 'translate(' + clamp(nx, 8, W - nw - 8).toFixed(1) + 'px,' + ny.toFixed(1) + 'px)';
+      nota.style.transform = 'translate(' + clamp(nx, 8, W - nw - 8).toFixed(1) + 'px,' + clamp(ny, 8, H - nh - 8).toFixed(1) + 'px)';
     }
     if (dormida) zzz.style.transform = 'translate(' + (x + s * 0.28).toFixed(1) + 'px,' + (y - s * 0.62).toFixed(1) + 'px)';
 
@@ -348,7 +432,8 @@
       if (modo === 'quieta') quietaHasta = 0;
     },
     fijar(p) { anclaFija = p; },
-    decir, callar,
+    decir(t, ms) { if (modo !== 'guion') decir(t, ms); },
+    callar() { if (modo !== 'guion') callar(); },
     saltar: () => poses.saltar(),
     festejar() { despertar(); poses.festejar(); },
     triste: () => poses.triste(),
@@ -356,6 +441,8 @@
     girar: () => poses.girar(),
     absorber,
     actividad,
+    enojarse,
+    get enojada() { return modo === 'guion'; },
     mirarA(px, py) { mira = { x: px, y: py }; },
     esconder(v) { escondida = v; el.classList.toggle('is-escondida', v); nota.classList.toggle('is-escondida', v); },
     get dormida() { return dormida; },

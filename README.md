@@ -36,6 +36,8 @@ otra vez. En modo kiosco los sitios no pueden abrir pestañas nuevas, para que n
 Al completar las cuatro partes se gana el sello del proyecto. Con los tres sellos aparece el cierre.
 
 La mascota se puede tocar, arrastrar y lanzar; se duerme si nadie toca el inicio.
+Si la tocan muchas veces seguidas se va molestando; al toque 25 se enoja, lo dice, se va volando,
+se asoma por un borde de la pantalla y a los pocos segundos vuelve (si la tocan asomada, vuelve antes).
 
 ## El día del evento
 
@@ -85,6 +87,7 @@ Queda en https://yaya2315.github.io/BHC-logros/
 | Dibujo del agujero negro (disco, colores, inclinación) | `js/agujero.js` |
 | Textos de la presentación | `index.html`, sección `data-portal` |
 | Cuándo se duerme la mascota | `js/mascota.js` → `DORMIR_MS` |
+| Cuántos toques para que se enoje | `js/recorrido.js` → `ENOJO` |
 | Colores | Variables al inicio de `css/recorrido.css` |
 
 Los puntos de "Descúbrela" se ubican con `x` y `y` en porcentaje sobre la captura.

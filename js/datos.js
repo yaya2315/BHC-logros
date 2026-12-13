@@ -165,7 +165,23 @@
     ],
 
     frases: {
-      toque: ['¡Hola!', 'Soy un agujero negro, pero no muerdo.', 'Arrástrame y lánzame.', 'Mi punto naranja te está viendo.', 'Todo esto se hizo desde cero.'],
+      // Al tocar la mascota. Cuantos más toques seguidos, más se molesta; a los 25 se enoja y se va un rato.
+      toque: [
+        '¡Hola! Soy la mascota de black hole code.', 'Soy un agujero negro, pero no muerdo.', 'Arrástrame y lánzame. ¡Prueba!',
+        'Mi punto naranja te está viendo.', 'Todo esto se hizo desde cero.', 'Vengo del agujero negro del inicio.',
+        'Si me dejas quieta un rato, me duermo.', 'Cada proyecto esconde puntos en "Descúbrela".', '¿Ya probaste las demos de "Pruébala"?',
+        'Junta los tres sellos para terminar el recorrido.', 'Toca "Sitio real" para abrir la página original.', '¡Jiji, cosquillas!',
+        'Aquí sigo, por si me necesitas.', 'Me hicieron con código, igual que estas páginas.'
+      ],
+      molesta: [
+        'Oye, ya fueron varios toques...', 'Me haces cosquillas, ¡ya!', 'Me estoy mareando un poquito.',
+        'Los proyectos también se tocan, ¿eh?', '¿No prefieres tocar un proyecto?', 'Cuidado, que me gasto.'
+      ],
+      aviso: ['Llevas {n} toques. Voy a contar hasta 25...', '{n}... sigo contando.', 'Uy, {n}. Ya casi me enojo.', 'En serio: a los 25 me voy.', '{n}. Respira... respira...'],
+      enojo: ['¡YA BASTA! Me voy un rato a mi agujero negro.', '¡Suficiente! Necesito espacio... mucho espacio.', '¡Uf! Me voy a otra galaxia. No me sigas.'],
+      asoma: ['...¿ya te calmaste?', 'Solo vine a ver si sigues ahí.', 'Psst... no estoy enojada. Bueno, un poquito.'],
+      vuelve: ['Está bien, ya volví. Pero con cariño, ¿sí?', 'Te perdono. Sigamos explorando.', 'Ya se me pasó. ¿Seguimos?'],
+      encontrada: ['¡Me encontraste! Está bien, ya vuelvo.', '¡Ay, me viste! Ya regreso.'],
       inicio: ['Toca un proyecto para explorarlo.', 'Tres páginas reales, hechas desde cero.', 'Cada proyecto tiene cosas para probar.'],
       descubierto: ['¡Bien visto!', '¡Encontraste otro!', '¡Eso!', 'Buen ojo.'],
       sello: ['¡Proyecto explorado! Ganaste su sello.', '¡Sello conseguido!']

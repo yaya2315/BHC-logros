@@ -689,7 +689,19 @@
   $('[data-reiniciar]').addEventListener('click', () => { if (!navLibre()) return; reiniciarEstado(); ir('inicio'); portal.abrir(); });
 
   /* ---------- Mascota ---------- */
-  M.on('toque', () => M.decir(pick(D.frases.toque), 1700));
+  const ENOJO = 25;  // toques seguidos para que se enoje
+  // frases sin repetir hasta agotar la lista
+  const bolsas = {};
+  const sacar = (k) => { if (!bolsas[k] || !bolsas[k].length) bolsas[k] = D.frases[k].slice().sort(() => Math.random() - 0.5); return bolsas[k].pop(); };
+  M.on('toque', ({ n }) => {
+    if (M.enojada) return;
+    if (n >= ENOJO) {
+      return M.enojarse({ enojo: sacar('enojo'), asoma: sacar('asoma'), vuelve: sacar('vuelve'), encontrada: sacar('encontrada') });
+    }
+    if (n >= 18) M.decir(sacar('aviso').replace('{n}', n), 1900);
+    else if (n >= 10) M.decir(sacar('molesta'), 1900);
+    else M.decir(sacar('toque'), 2200);
+  });
 
   /* ---------- Modo kiosco ---------- */
   const kiosco = (() => {
